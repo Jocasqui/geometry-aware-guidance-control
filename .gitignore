@@ -1,0 +1,19 @@
+# MATLAB / Simulink generated files
+slprj/
+sfprj/
+codegen/
+work/
+*.slxc
+
+# MATLAB temporary/autosave
+*.asv
+*.m~
+
+# Results and generated outputs
+*.mat
+sidreports/
+test_results/
+
+# System files
+Thumbs.db
+.DS_Store
