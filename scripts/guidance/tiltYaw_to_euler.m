@@ -1,6 +1,6 @@
 function [ang_ref, Rd, dbg] = tiltYaw_to_euler(b3d_I, psi_d)
 % tiltYaw_to_euler  Build desired attitude from thrust-direction b3d_I and yaw psi_d.
-%
+%------------------
 % Inputs:
 %   b3d_I : 3x1 unit vector (desired +z_body expressed in inertial frame)
 %   psi_d : desired yaw [rad]
@@ -10,14 +10,14 @@ function [ang_ref, Rd, dbg] = tiltYaw_to_euler(b3d_I, psi_d)
 %   Rd      : 3x3 desired rotation matrix (body->inertial)
 %   dbg     : debug struct
 %
-% Convention:
-%   We build Rd = [b1d b2d b3d] where columns are body axes expressed in inertial.
+% Convention -> terms:
+%   I build Rd = [b1d b2d b3d] where columns are body axes expressed in inertial.
 %   b3d = desired thrust direction.
 %   b1c = "yaw heading" reference in inertial plane.
 %
-% Robust near 90deg tilt: if cross product degenerates, we pick a fallback.
+% Robust near 90deg tilt: if cross product degenerates, I pick a fallback.
 
-    % Normalize b3d just in case
+    % Normalize b3d just in case (evitarlo)
     nb3 = norm(b3d_I);
     if nb3 < 1e-12
         b3d = [0;0;1];

@@ -1,5 +1,4 @@
-%Esto es el script de la s-function del modelo simulink que contienen la
-%dinamica
+%=================Building sfun==================
 function sfun_nl_RD(block)
   setup(block);
 

@@ -1,7 +1,6 @@
 function [b3d_I, tilt_rad, dbg] = compute_b3d(ax_d, ay_d, tilt_max, az_bias)
-%#codegen
 % compute_b3d  Desired thrust-direction unit vector b3d_I (in inertial frame).
-%
+%--------
 % Inputs:
 %   ax_d, ay_d : desired horizontal accelerations in inertial frame [m/s^2]
 %   tilt_max   : max tilt angle [rad] (e.g. deg2rad(89))
@@ -16,7 +15,7 @@ function [b3d_I, tilt_rad, dbg] = compute_b3d(ax_d, ay_d, tilt_max, az_bias)
 %   - "simple + GA-friendly": b3d points along [ax; ay; az_bias]
 %   - clamps tilt by enforcing b3d_z >= cos(tilt_max)
 
-    % ---------- dbg PREINIT (codegen-safe, same fields everywhere)
+    % ---------- dbg PREINIT ----------
     dbg = struct( ...
         'a',        zeros(3,1), ...
         'na',       0.0, ...
@@ -29,7 +28,7 @@ function [b3d_I, tilt_rad, dbg] = compute_b3d(ax_d, ay_d, tilt_max, az_bias)
     a = [ax_d; ay_d; az_bias];
     dbg.a = a;
 
-    % Guard: avoid zero norm
+    % Guardojo: avoid zero norm
     na = norm(a);
     dbg.na = na;
 
@@ -60,7 +59,7 @@ function [b3d_I, tilt_rad, dbg] = compute_b3d(ax_d, ay_d, tilt_max, az_bias)
         s  = hypot(bx, by);
 
         if s < 1e-12
-            % no horizontal direction -> pure vertical
+            % no horizontal direction so -> pure vertical
             b = [0; 0; 1];
         else
             % keep XY direction, set z=cmin

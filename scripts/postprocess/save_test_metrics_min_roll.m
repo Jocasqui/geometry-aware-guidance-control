@@ -2,7 +2,7 @@ function metrics = save_test_metrics_min_roll(out, logs, test_id, opts)
 % save_test_metrics_min_roll(out, logs, test_id, opts)
 % Roll-only metrics for 4-step test (+ - + -) using ay_d -> phi_ref.
 %
-% Required logs signal names (as you confirmed):
+% Required logs signal names:
 %   p:           "p[RateRoll]"
 %   p_ref:       "p[RateRoll]_ref"
 %   p_ref_sat:   "p[RateRoll]_ref_saturate"
@@ -33,7 +33,7 @@ save(fullfile(OUTDIR,"logsout.mat"),"logs");
 
 getTS = @(name) local_getTS(logs, name);
 
-% --- signals (your real names) ---
+% --- signals (your actual names) ---
 p         = getTS("p[RateRoll]");
 p_ref     = getTS("p[RateRoll]_ref");
 p_ref_sat = getTS("p[RateRoll]_ref_saturate");

@@ -1,4 +1,4 @@
-%%%Maestro-260326_revised (For GitHub)
+%%%Master_revised_for GitHub
 function out = run_trim_and_linearize(route, doSim, Tstop, cfg)
 % run_trim_and_linearize(route, doSim, Tstop, cfg)
 %   route: 1 = Δw, 2 = Δu  (default 1)
@@ -10,20 +10,20 @@ function out = run_trim_and_linearize(route, doSim, Tstop, cfg)
 %          - cfg.doBattery  (true/false)
 %          - cfg.batch      (array de casos)
 %
-% Guarda resultados de batería en: battery_results.mat
+% Saved in: battery_results.mat
 
     if nargin < 1 || isempty(route), route = 1; end
     if nargin < 2 || isempty(doSim), doSim = false; end
     if nargin < 3, Tstop = []; end
     if nargin < 4 || isempty(cfg), cfg = struct(); end
 
-    % ----------------- Defaults cfg (sin comentar líneas) -----------------
+    % ----------------- Defaults cfg -----------------
     if ~isfield(cfg,'UseTauTest') || isempty(cfg.UseTauTest), cfg.UseTauTest = uint8(1); end
     if ~isfield(cfg,'DeltaX0')   || isempty(cfg.DeltaX0),   cfg.DeltaX0   = zeros(9,1); end
     if ~isfield(cfg,'doBattery') || isempty(cfg.doBattery), cfg.doBattery = false; end
     if ~isfield(cfg,'batch')     || isempty(cfg.batch),     cfg.batch     = default_batch(); end
 
-    % ---- Defaults para tuning LQR actitud (si no se pasa cfg.lqr_att) ----
+    % ---- Defaults tuning actitude LQR (If cfg.lqr_att is not run) ----
     if ~isfield(cfg,'lqr_att') || isempty(cfg.lqr_att)
         cfg.lqr_att = struct();
     end
@@ -34,24 +34,19 @@ function out = run_trim_and_linearize(route, doSim, Tstop, cfg)
     open_system(mdl);
     out = struct();
 
-    %% 0) Bootstrap (evitar fallos de evaluación en bloques)
+    %% 0) Bootstrap
     if ~Simulink.data.existsInGlobal(mdl,'Kx_w'),     Simulink.data.assigninGlobal(mdl,'Kx_w',zeros(4,9)); end
     if ~Simulink.data.existsInGlobal(mdl,'Ki_vec'),   Simulink.data.assigninGlobal(mdl,'Ki_vec',zeros(4,1)); end
     if ~Simulink.data.existsInGlobal(mdl,'Ki_theta'), Simulink.data.assigninGlobal(mdl,'Ki_theta',0); end
     if ~Simulink.data.existsInGlobal(mdl,'Ki_phi'),   Simulink.data.assigninGlobal(mdl,'Ki_phi',0); end
     if ~Simulink.data.existsInGlobal(mdl,'Ki_mat'),   Simulink.data.assigninGlobal(mdl,'Ki_mat',zeros(4,2)); end
-
-    % NUEVOS (cascada)
     if ~Simulink.data.existsInGlobal(mdl,'K_ang'),    Simulink.data.assigninGlobal(mdl,'K_ang',zeros(3,3)); end
     if ~Simulink.data.existsInGlobal(mdl,'K_rate'),   Simulink.data.assigninGlobal(mdl,'K_rate',zeros(3,3)); end
-
     if ~Simulink.data.existsInGlobal(mdl,'pqr_ref_hi'), Simulink.data.assigninGlobal(mdl,'pqr_ref_hi',[6;6;3]); end
     if ~Simulink.data.existsInGlobal(mdl,'pqr_ref_lo'), Simulink.data.assigninGlobal(mdl,'pqr_ref_lo',[-6;-6;-3]); end
-
-    % (opcional) compatibilidad: si algún bloque viejo mira K_att
     if ~Simulink.data.existsInGlobal(mdl,'K_att'),    Simulink.data.assigninGlobal(mdl,'K_att',zeros(3,6)); end
 
-    % IMPORTANTES: SIEMPRE setear desde cfg (así nunca se “queda” pegado)
+    % Of the utmost importance: ALWAYS SET FROM cfg
     Simulink.data.assigninGlobal(mdl,'SelPath',   uint8(route));
     Simulink.data.assigninGlobal(mdl,'UseTauTest',uint8(cfg.UseTauTest));
     Simulink.data.assigninGlobal(mdl,'DeltaX0',   cfg.DeltaX0);
@@ -75,11 +70,10 @@ function out = run_trim_and_linearize(route, doSim, Tstop, cfg)
     Simulink.data.assigninGlobal(mdl,'pqr_ref_hi', pqr_ref_hi);
     Simulink.data.assigninGlobal(mdl,'pqr_ref_lo', pqr_ref_lo);
 
-    % Guardar trazabilidad en out (para métricas y reporting)
+    % Metrics and reportings
     out.qmax_pitch = pqr_max(2);
     out.pqr_max    = pqr_max;
 
-    % --- PREDEF: evitar que Constant4/5 fallen en el primer update ---
     if ~Simulink.data.existsInGlobal(mdl,'w_cmd_hi')
         Simulink.data.assigninGlobal(mdl,'w_cmd_hi', [100; 10; 10; 5]); % [N; N*m]
     end
@@ -87,10 +81,10 @@ function out = run_trim_and_linearize(route, doSim, Tstop, cfg)
         Simulink.data.assigninGlobal(mdl,'w_cmd_lo', [0; -10; -10; -5]); % [N; N*m]
     end
 
-    % Dispara InitFcn
+    % InitFcn
     set_param(mdl,'SimulationCommand','update');
 
-    % --- Capturar T_max nominal calculado por Simulink (t=0) ---
+    % --- Capture nominal T_max compute by Simulink (t=0) ---
     set_param(mdl,'SignalLogging','on');
     set_param(mdl,'SignalLoggingName','logsout');
     set_param(mdl,'SignalLoggingSaveFormat','Dataset');
@@ -98,14 +92,14 @@ function out = run_trim_and_linearize(route, doSim, Tstop, cfg)
     % StopTime=0 hace initialisation + outputs (suficiente para T_max)
     simOut0 = sim(mdl,'StopTime','0','SaveOutput','off','SaveTime','off');
 
-    % Leer T_max de logsout de forma robusta
-    sig = simOut0.logsout.get('T_max');   % debe existir, debe estar logeado en simulink si o si.
+    % Read T_max in logsout
+    sig = simOut0.logsout.get('T_max');   % It must be logged into Simulink – no exceptions.
     ts  = sig.Values;
     d   = ts.Data;
     d   = squeeze(d);
 
     if isempty(ts)
-        error('T_max está vacío en logsout. Revisa que la señal T_max esté marcada para logging.');
+        error('T_max no found in logsout.');
     end
 
     if isscalar(d)
@@ -118,19 +112,19 @@ function out = run_trim_and_linearize(route, doSim, Tstop, cfg)
         elseif size(d,1) == 4
             T_max_motor = double(d(:,end));
         else
-            error('Formato inesperado de T_max: size=%s', mat2str(size(d)));
+            error('T_max - unexpected format: size=%s', mat2str(size(d)));
         end
     end
 
-    % Guardar en P y derivar bounds por geometría (M cambia con GA)
+    % Save in P and bounds by geometry (M cambia con GA)
     Pp = Simulink.data.evalinGlobal(mdl,'P');
     Pp.T_max    = T_max_motor(:);           % 4x1
-    Pp.w_max    = abs(Pp.M) * Pp.T_max;     % 4x1 -> [Ttot; tau_x; tau_y; tau_z] (cota conservadora)
+    Pp.w_max    = abs(Pp.M) * Pp.T_max;     % 4x1 -> [Ttot; tau_x; tau_y; tau_z]
     Pp.tau_max  = Pp.w_max(2:4);            % 3x1
     Pp.Ttot_max = Pp.w_max(1);
     Simulink.data.assigninGlobal(mdl,'P',Pp);
 
-    % Caso trim por defecto
+    % Default trim
     if ~Simulink.data.existsInGlobal(mdl,'Trim_Point')
         Simulink.data.assigninGlobal(mdl,'Trim_Point',1);
     end
@@ -156,33 +150,33 @@ function out = run_trim_and_linearize(route, doSim, Tstop, cfg)
     Simulink.data.assigninGlobal(mdl,'T_trim_user', T_init);
     set_param(mdl,'SimulationCommand','update');
 
-    % --- (A) T_max_nominal por motor desde el trim ---
+    % --- (A) T_max_nominal by motor due to trimn range ---
     T_trim = T_init(:);                 % 4x1 (N)
-    Tmax_mult = 2.0;                    % prueba inicial (2x hover). Ajustable.
+    Tmax_mult = 2.0;                    % adjustable.
     T_max_nominal = Tmax_mult * T_trim; % 4x1 (N)
 
-    % seguridad mínima (NO usar esto para Bryson tau_max, solo evita NaNs)
+    % Not used for Bryson computation tau_max, just avoid NaNs outputs)
     T_max_nominal = max(T_max_nominal, 1e-6);
 
-    % guardarlo en P (y/o variable suelta)
+    % Save P
     Pp = Simulink.data.evalinGlobal(mdl,'P');
     Pp.T_max_nominal = T_max_nominal;   % 4x1
     Simulink.data.assigninGlobal(mdl,'P',Pp);
 
-    % (opcional) también como variable global directa si tu bloque la usa así
+    % Just in case
     Simulink.data.assigninGlobal(mdl,'T_max_nominal', T_max_nominal);
 
-    % --- RE-capturar T_max tras el update del trim (InitFcn pisa P) ---
+    % --- RE-compute T_max after trim update (Remember-InitFcn rewrite P) ---
     set_param(mdl,'SignalLogging','on');
     set_param(mdl,'SignalLoggingName','logsout');
     set_param(mdl,'SignalLoggingSaveFormat','Dataset');
 
     % =======================
-    % SATURADOR DINÁMICO EN w-SPACE (robusto)
+    % DYNAMIC SATURATION - IN w-SPACE
     % w = [Ttot; tau_x; tau_y; tau_z]
     % =======================
-
-    % 1) Recupera M (mixer en w-space) SIEMPRE desde P (o del global si lo guardaste)
+%RECOVERING----------------
+    % 1) M (mixer in w-space) ALWAYS FROME P ALWAYS
     Pp = Simulink.data.evalinGlobal(mdl,'P');
 
     if isfield(Pp,'M') && ~isempty(Pp.M)
@@ -190,10 +184,10 @@ function out = run_trim_and_linearize(route, doSim, Tstop, cfg)
     elseif exist('M','var') && ~isempty(M)
         Mmix = double(M);
     else
-        error('No encuentro el mixer M. Asegura que buildP/InitFcn guarda P.M o que M existe en el maestro.');
+        error('Mixer M no found. buildP/InitFcn have to save P.M or M is contained in the master file.');
     end
 
-    % 2) Recupera T_max_nominal (4x1) o reconstruye desde T_init
+    % 2) T_max_nominal (4x1) o rebuild from T_init
     if Simulink.data.existsInGlobal(mdl,'T_max_nominal')
         T_max_nominal = Simulink.data.evalinGlobal(mdl,'T_max_nominal');
         T_max_nominal = double(T_max_nominal(:));
@@ -202,14 +196,14 @@ function out = run_trim_and_linearize(route, doSim, Tstop, cfg)
         T_max_nominal = double(2.0 * T_init(:));
     end
     if numel(T_max_nominal) ~= 4
-        error('T_max_nominal debe ser 4x1. size=%s', mat2str(size(T_max_nominal)));
+        error('T_max_nominal sizes 4x1. size=%s', mat2str(size(T_max_nominal)));
     end
 
-    % 3) w_max NOMINAL (cota L1 conservadora)
+    % 3) w_max NOMINAL
     w_max_nominal = abs(Mmix) * T_max_nominal;   % 4x1  [N; N*m]
     w_max_nominal = double(w_max_nominal(:));
 
-    % 4) Aplica margin UNA SOLA VEZ (para evitar chattering)
+    % 4) no chattering
     if ~isfield(cfg,'wSatMargin') || isempty(cfg.wSatMargin)
         cfg.wSatMargin = 0.98;
     end
@@ -229,23 +223,23 @@ function out = run_trim_and_linearize(route, doSim, Tstop, cfg)
                 -w_max_nominal(3);
                 -w_max_nominal(4) ];
 
-    % 6) Exportar como variables globales para usarlas en el bloque Saturation de Simulink (UNA SOLA VEZ)
+    % 6) Global variables
     Simulink.data.assigninGlobal(mdl,'w_cmd_hi', w_cmd_hi);
     Simulink.data.assigninGlobal(mdl,'w_cmd_lo', w_cmd_lo);
 
-    % 7) Guardar trazabilidad dentro de P (UNA SOLA VEZ)
+    % 7) Maintain traceability inside P
     Pp.w_cmd_hi = w_cmd_hi;
     Pp.w_cmd_lo = w_cmd_lo;
     Simulink.data.assigninGlobal(mdl,'P',Pp);
 
-    % --- Re-capturar T_max tras límites definitivos (si lo quieres mantener) ---
+    % T_max after last limits ---
     simOut0 = sim(mdl,'StopTime','0','SaveOutput','off','SaveTime','off');
 
     sig = simOut0.logsout.get('T_max');
     d   = squeeze(sig.Values.Data);
 
     if isempty(d)
-        error('T_max vacío en logsout tras update del trim.');
+        error('T_max no found in logsout after trim update.');
     end
 
     if isscalar(d)
@@ -258,7 +252,7 @@ function out = run_trim_and_linearize(route, doSim, Tstop, cfg)
         elseif size(d,1)==4
             T_max_motor = double(d(:,end));
         else
-            error('Formato inesperado T_max: size=%s', mat2str(size(d)));
+            error('T_max unexpected format: size=%s', mat2str(size(d)));
         end
     end
 
@@ -273,7 +267,7 @@ function out = run_trim_and_linearize(route, doSim, Tstop, cfg)
     fprintf('||XDOT_star|| = %.3e\n', norm(XDOT_star));
     fprintf('T_init [N] = [%s]\n', num2str(T_init(:).','%.4f '));
 
-    %% 2) Linealización implícita (continuo)
+    %% 2) CALL IMPLICIT LINEARISATION (continuo)
     Xdot0       = NonlinearModel2_RD(X_init, T_init);
     [E, Ad, Bd] = linearize_implicit_RD(@NonlinearModel2_RD_implicit, Xdot0, X_init, T_init);
 
@@ -281,7 +275,7 @@ function out = run_trim_and_linearize(route, doSim, Tstop, cfg)
     C = eye(9); D = zeros(9,4);
     sys = ss(A,B,C,D);
 
-    %% 3) Cambio de base a w y diagnóstico M
+    %% 3) change of base to w and M diagnosis
     M    = Simulink.data.evalinGlobal(mdl,'M');
     Minv = Simulink.data.evalinGlobal(mdl,'Minv');
 
@@ -293,13 +287,13 @@ function out = run_trim_and_linearize(route, doSim, Tstop, cfg)
     Bw = B * Minv;
 
     %%
-    %% 4) LQR cascada: Outer (ang->pqr_ref) + Inner (rates->tau)
+    %% 4) cascade LQR: Outer (ang -> pqr_ref) + Inner (rates -> tau)
 
     % índices
     ir = [4 5 6];     % p q r
     ia = [7 8 9];     % phi theta psi
 
-    % torques en base w
+    % torques in w base
     Btau = Bw(:,2:4); % tau_x tau_y tau_z
 
     % --------------------------------------------------------------------------------------
@@ -313,11 +307,11 @@ function out = run_trim_and_linearize(route, doSim, Tstop, cfg)
     if ~isfield(cfg.lqr_rate,'Q'), cfg.lqr_rate.Q = []; end
     if ~isfield(cfg.lqr_rate,'Rscale'), cfg.lqr_rate.Rscale = []; end
     if ~isfield(cfg.lqr_rate,'Rmult'), cfg.lqr_rate.Rmult = 2; end
-    if ~isfield(cfg.lqr_rate,'YawLessAgg'), cfg.lqr_rate.YawLessAgg = 2; end % menor que el lqr_ang
+    if ~isfield(cfg.lqr_rate,'YawLessAgg'), cfg.lqr_rate.YawLessAgg = 2; end % must be less than lqr_ang
 
-    % Qrate (penaliza fuerte p,q,r para matar ringing)
+    % Qrate (strong penalty for p,q,r avoit ringing)
     if isempty(cfg.lqr_rate.Q)
-        Qp = 120; Qq = 120; Qr = 250;      % racing-default (ajustable)
+        Qp = 120; Qq = 120; Qr = 250;      % racing-default (You can adjust this value)
         Qrate = diag([Qp Qq Qr]);
     else
         if isvector(cfg.lqr_rate.Q) && numel(cfg.lqr_rate.Q)==3
@@ -327,30 +321,30 @@ function out = run_trim_and_linearize(route, doSim, Tstop, cfg)
         end
     end
 
-    % -------------------------- Fix A robusto (Bryson tau_max) --------------------------
-    % Construir tau_max a partir del mixer M y el límite de thrust fijo T_max_nominal.
-    % Esto evita depender de Pp.tau_max (que puede llegar a 0 y apagar el control).
+    % -------------------------- Fix A (Bryson tau_max) --------------------------
+    % Build tau_max from mixer M and thrust limit fit T_max_nominal.
+    % avoid dependencies: Pp.tau_max .
 
     if Simulink.data.existsInGlobal(mdl,'T_max_nominal')
         T_max_nominal = Simulink.data.evalinGlobal(mdl,'T_max_nominal');
         T_max_nominal = double(T_max_nominal(:));
     else
-        % fallback: si por alguna razón no existe, usa 2x hover del trim
+        % fallback: used 2x hover of trim if does not exist
         T_max_nominal = double(2.0 * T_init(:));
     end
 
     if numel(T_max_nominal) ~= 4
-        error('T_max_nominal debe ser 4x1. Actualmente size=%s', mat2str(size(T_max_nominal)));
+        error('T_max_nominal should be 4x1 size. Actual size=%s', mat2str(size(T_max_nominal)));
     end
 
-    w_max_nominal = abs(M) * T_max_nominal;   % [N; N*m] (cota por suma abs)
-    tau_est = double(w_max_nominal(2:4));     % [tau_x; tau_y; tau_z] en N*m
+    w_max_nominal = abs(M) * T_max_nominal;   % [N; N*m]
+    tau_est = double(w_max_nominal(2:4));     % [tau_x; tau_y; tau_z] in N*m
 
-    % ------------------- Micropaso: guardrails físicos (floor + cap) -------------------
+    % ------------------- Physical guardrails (floor + cap) -------------------
     tau_floor = [0.05; 0.05; 0.02];          % N*m  (roll, pitch, yaw)
     tau_cap   = [0.30; 0.30; 0.12];          % N*m  (roll, pitch, yaw)
 
-    % clamp robusto
+    % clamp
     tau_max = min(max(tau_est, tau_floor), tau_cap);
 
     disp('M yaw row (M(4,:)):' ); disp(M(4,:));
@@ -358,14 +352,14 @@ function out = run_trim_and_linearize(route, doSim, Tstop, cfg)
     disp('T_max_nominal:' ); disp(T_max_nominal.');
     disp('tau_est (pre-clamp):'); disp(tau_est.');
 
-    % knob opcional: penaliza más aunque haya mucha autoridad (sube Rrate global)
+    % optional knob:(up Rrate global)
     if ~isfield(cfg.lqr_rate,'RhardMult') || isempty(cfg.lqr_rate.RhardMult)
         cfg.lqr_rate.RhardMult = 1.0;        % 1..20
     end
 
     Rbase = cfg.lqr_rate.RhardMult * diag(1./(tau_max.^2));   % 3x3 SIEMPRE
 
-    % Rscale SIEMPRE 3x3
+    % Rscale sizes: 3x3
     if isempty(cfg.lqr_rate.Rscale)
         Rscale = eye(3);
     else
@@ -382,7 +376,7 @@ function out = run_trim_and_linearize(route, doSim, Tstop, cfg)
     Rrate = cfg.lqr_rate.Rmult * (Rscale * Rbase);
     Rrate(3,3) = cfg.lqr_rate.YawLessAgg * Rrate(3,3);
 
-    % ---------------------------------------------------------------
+    % --------------You should avoid this------------------------------------------------------
     disp('--- DEBUG INNER SCALE ---');
     disp('tau_max (N*m):'); disp(tau_max.');
     disp('Rrate diag:');    disp(diag(Rrate).');
@@ -400,8 +394,8 @@ function out = run_trim_and_linearize(route, doSim, Tstop, cfg)
     % -----------------------------------------------------------------------------------------
     % 4B) OUTER: angles -> pqr_ref (virtual input)
     % ----------------------------------------------------------------------------------------
-    Aang = A(ia,ia);      % normalmente ~0 cerca hover
-    Bang = A(ia,ir);      % mapea pqr -> eulerdot (≈I si ángulos pequeños)
+    Aang = A(ia,ia);      % usually ~0 near to hover
+    Bang = A(ia,ir);      % mapping pqr -> eulerdot (≈I if small angles)
 
     % Defaults cfg.lqr_ang
     if ~isfield(cfg,'lqr_ang') || isempty(cfg.lqr_ang), cfg.lqr_ang = struct(); end
@@ -410,7 +404,7 @@ function out = run_trim_and_linearize(route, doSim, Tstop, cfg)
     if ~isfield(cfg.lqr_ang,'Rmult'), cfg.lqr_ang.Rmult = 2.0; end
     if ~isfield(cfg.lqr_ang,'YawLessAgg'), cfg.lqr_ang.YawLessAgg = 10; end
 
-    % Qang: ángulos (psi suave)
+    % Qang: angles (soft psi)
     if isempty(cfg.lqr_ang.Q)
         Qphi = 6; Qtheta = 6; Qpsi = 0.8;
         Qang = diag([Qphi Qtheta Qpsi]);
@@ -422,7 +416,7 @@ function out = run_trim_and_linearize(route, doSim, Tstop, cfg)
         end
     end
 
-    % Rang: penaliza pqr_ref (virtual). Más grande => outer menos agresivo.
+    % Rang: as befor--penalise pqr_ref (virtual). if bigger so => outer less aggressive.
     if isempty(cfg.lqr_ang.R)
         Rang = diag([1 1 1]);
     else
@@ -444,17 +438,17 @@ function out = run_trim_and_linearize(route, doSim, Tstop, cfg)
     Simulink.data.assigninGlobal(mdl,'K_ang', K_ang);
 
     % ---------------------------
-    % (Opcional) Compatibilidad con tu bloque viejo:
-    % K_att = [K_ang  K_rate] en orden [phi theta psi p q r]
+    % Optional - for previous approach
+    % K_att = [K_ang  K_rate] in order as here -> [phi theta psi p q r]
     % ---------------------------
     K_att = [K_ang  K_rate];
     Simulink.data.assigninGlobal(mdl,'K_att', K_att);
 
-    % guardar en out
+    % Save in out
     out.K_rate = K_rate; out.Ar = Ar; out.Br = Br; out.Qrate = Qrate; out.Rrate = Rrate;
     out.K_ang  = K_ang;  out.Aang = Aang; out.Bang = Bang; out.Qang = Qang; out.Rang = Rang;
 
-    %% 5) (Opcional) simulación única
+    %% 5) Optional
     if doSim
         if isempty(Tstop), Tstop = get_param(mdl,'StopTime'); end
         simIn = Simulink.SimulationInput(mdl);
@@ -462,8 +456,8 @@ function out = run_trim_and_linearize(route, doSim, Tstop, cfg)
         simOut = sim(simIn);
         out.simOut = simOut;
     end
-
-    %% 6) Batería automática
+%----------------------You can avoid this---------------------
+    %% 6) Automatica battery
     if cfg.doBattery
         battery = cfg.batch;
         out.batch = repmat(struct(), numel(battery), 1);
@@ -492,7 +486,7 @@ function out = run_trim_and_linearize(route, doSim, Tstop, cfg)
         save('battery_results.mat','out','cfg','-v7.3');
     end
 
-    %% 7) Empaquetar resultados (lineal)
+    %% 7) Packing
     out.route  = route;
     out.X_init = X_init;
     out.T_init = T_init;
@@ -517,10 +511,10 @@ function batch = default_batch()
     % indices X = [u v w p q r phi theta psi]
     i_p=4; i_q=5; i_r=6; i_phi=7; i_theta=8; i_psi=9;
 
-    % ✅ IMPORTANTE: inicializar como struct vacío (no como [])
+    %IMPORTANT: Initialise with empety struct (pleas no use this -> [])
     cases = struct('name',{},'UseTauTest',{},'DeltaX0',{},'Tstop',{});
 
-    % --- ÁNGULOS (IC) ---
+    % --- Angles (IC) ---
     cases(end+1) = mk('IC_roll_5deg' , 1, setv(z9,i_phi,   5*deg), 1.0);
     cases(end+1) = mk('IC_roll_10deg', 1, setv(z9,i_phi,  10*deg), 1.2);
     cases(end+1) = mk('IC_roll_20deg', 1, setv(z9,i_phi,  20*deg), 1.5);
@@ -542,7 +536,7 @@ function batch = default_batch()
     cases(end+1) = mk('IC_r_250dps', 1, setv(z9,i_r, 250*dps), 1.5);
     cases(end+1) = mk('IC_r_500dps', 1, setv(z9,i_r, 500*dps), 1.8);
 
-    % --- MIX (ángulo + rate) ---
+    % --- MIX (Angles + rate) ---
     v = z9; v(i_phi)=10*deg; v(i_p)=300*dps;
     cases(end+1) = mk('IC_roll10_p300', 1, v, 1.5);
 

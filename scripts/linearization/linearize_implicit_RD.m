@@ -1,26 +1,26 @@
 function [E, Ad, Bd] = linearize_implicit_RD(Fimplicit, Xdot0, X0, U0)
 % Fimplicit: handle @(Xdot,X,U) -> f(X,U)-Xdot  (p.ej., @NonlinearModel2_RD_implicit)
 % Xdot0: f(X0,U0)    X0: 9x1   U0: 4x1   (T en N)
-%
-% Devuelve jacobianos de F:
+% -------------------------
+% Returns Jacobians of F:
 %   E  = ∂F/∂Xdot = -I
 %   Ad = ∂F/∂X    =  ∂f/∂X
 %   Bd = ∂F/∂U    =  ∂f/∂U
-%
-% Para el estado-espacio explícito: A = Ad;  B = Bd.
+
+% Explicit state-space matrix: A = Ad;  B = Bd.
 
 nX = numel(X0); 
 nU = numel(U0);
 
-E  = -eye(nX);              % exacto para F = f - Xdot
+E  = -eye(nX);              % Exactly fot F = f - Xdot
 Ad = zeros(nX,nX);
 Bd = zeros(nX,nU);
 
-% Pasos relativos robustos
+% Relatives robust
 epsX = 1e-6; sX = 1e-6;
 epsU = 1e-6; sU = 1e-6;
 
-% ∂F/∂X = ∂f/∂X (diferencias centrales)
+% ∂F/∂X = ∂f/∂X (Central finite differences)
 for j = 1:nX
     hx = epsX*max(abs(X0(j)), sX);
     dX = zeros(nX,1); dX(j) = hx;

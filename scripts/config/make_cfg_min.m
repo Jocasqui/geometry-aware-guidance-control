@@ -1,3 +1,7 @@
+%Two test modes: near and baseline.
+%1) Near: Rates p, q, r close to saturation limits.
+%2) Baseline: Rates p, q, r with saturation margin.
+
 function cfg = make_cfg_min(mode)
 if nargin < 1 || isempty(mode), mode = "near"; end
 mode = string(mode);
@@ -6,14 +10,14 @@ cfg = struct();
 cfg.UseTauTest = uint8(1);
 cfg.DeltaX0    = zeros(9,1);
 
-% ---- INNER (congelado) ----
+% ---- INNER LOOP ----
 cfg.lqr_rate = struct();
 cfg.lqr_rate.Rscale     = [1; 6; 80];
 cfg.lqr_rate.RhardMult  = 1.0;
 cfg.lqr_rate.Rmult      = 1.0;
 cfg.lqr_rate.YawLessAgg = 1.0;
 
-% ---- OUTER (congelado) ----
+% ---- OUTER LOOP ----
 cfg.lqr_ang = struct();
 cfg.lqr_ang.Q          = [60 60 0.4];
 cfg.lqr_ang.R          = [1 1 1];
