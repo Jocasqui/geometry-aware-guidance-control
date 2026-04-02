@@ -18,6 +18,10 @@ At its current stage, the repository provides an operational baseline architectu
 
 This baseline is already sufficiently developed to support the exploration of physically demanding operating regimes and to serve as a stable starting point for future optimisation-oriented extensions.
 
+## Reproducibility & Integration
+
+This project is integrated with MATLAB File Exchange and linked to a public GitHub repository, ensuring reproducibility and structured dissemination.
+
 ## How to run the platform
 
 A default execution example is:
