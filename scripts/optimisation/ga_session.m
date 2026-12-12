@@ -70,7 +70,10 @@ ph=ports(mdl,2569); mark(ph.Outport(1),'GA_ESC_raw');
 % Remove manual command steps; keep the original GNC and actuator dynamics.
 boundary=Simulink.ID.getHandle([mdl ':3323']);
 steps=find_system(boundary,'LookUnderMasks','all','FollowLinks','off','BlockType','Step');
-for i=1:numel(steps), set_param(steps(i),'Before','0','After','0'); end
+for i=1:numel(steps)
+    if iscell(steps), h=steps{i}; else, h=steps(i); end
+    set_param(h,'Before','0','After','0');
+end
 s=struct('mdl',mdl,'mw',mw,'P0',P0,'Act_Kp',kp,'Act_Tp1',tp, ...
     'guard',guard,'scratch',scratch,'motorPermutation',ix);
 end
@@ -100,5 +103,9 @@ catch err
     warning('GA:Cleanup','Scratch cleanup: %s',err.message);
 end
 cd(oldDir); path(oldPath);
-try, rmdir(scratch,'s'); catch, warning('GA:ScratchRetained','Scratch retained: %s',scratch); end
+if bdIsLoaded(mdl) || ~isempty(Simulink.data.dictionary.getOpenDictionaryPaths(ddName))
+    warning('GA:ScratchRetained','Model or dictionary still open; scratch retained: %s',scratch);
+else
+    try, rmdir(scratch,'s'); catch, warning('GA:ScratchRetained','Scratch retained: %s',scratch); end
+end
 end

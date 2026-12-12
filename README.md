@@ -77,3 +77,7 @@ Castiblanco Quintero, J. M., Ignatyev, D., Garcia-Nieto, S., & Zolotas, A. (2026
 **Related platform paper:**
 
 Castiblanco Quintero, J. M., Garcia-Nieto, S., Simarro, R., & Salcedo, J. V. (2022). *Co-simulation platform for geometric design, trajectory control, and guidance of racing drones*. *International Journal of Micro Air Vehicles*, 14. doi:10.1177/17568293221143785
+
+## Geometry optimisation — experimental integration
+
+The feature branch includes a geometry-to-Simulink evaluator and an adapter for the original ev-MOGA toolbox. See [integration checkpoint and execution gates](docs/geometry_optimisation_v02.md). The branch is not a validated reproduction of the published racing benchmark; MATLAB/Simulink execution is pending.
