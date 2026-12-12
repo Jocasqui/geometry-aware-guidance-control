@@ -1,0 +1,154 @@
+{
+  "differentiator_amplitude_ratio": {
+    "0.08": {
+      "1": 0.9999940738165197,
+      "3": 0.9995266410656538,
+      "5": 0.9964482754614564,
+      "8": 0.9782592868720167,
+      "10": 0.9501686068636173,
+      "15": 0.7975088906538498
+    },
+    "0.12": {
+      "1": 0.999971136714579,
+      "3": 0.9977334209809914,
+      "5": 0.9835633230307699,
+      "8": 0.907436679083507,
+      "10": 0.8036067063180177,
+      "15": 0.38987376130282814
+    },
+    "0.16": {
+      "1": 0.99991128144517,
+      "3": 0.993195018550433,
+      "5": 0.9529255241431789,
+      "8": 0.7638213328999233,
+      "10": 0.5496776371473397,
+      "15": 0.025179249641028027
+    },
+    "0.24": {
+      "1": 0.9995675028029524,
+      "3": 0.9689628559140264,
+      "5": 0.8121844030132702,
+      "8": 0.32016699227866224,
+      "10": 0.03317749748760773,
+      "15": 0.0005800303853810715
+    }
+  },
+  "scope": "Independent Python numerical reference; MATLAB code not executed",
+  "synthetic_truth": {
+    "T_rotor_min_N": 7.1529160951220225,
+    "T_rotor_max_N": 12.622831480602564,
+    "T_eff_peak_N": 12.263641391329754,
+    "max_speed_mps": 7.164850579548914,
+    "axial_aero_rms_N": 0.6738062131492545,
+    "nominal_sum_K_N": 20.6
+  },
+  "metrics": {
+    "clean": {
+      "valid_n": 1957,
+      "a_rmse_per_component_mps2": 0.00033721429854159283,
+      "eff_rmse_N": 0.0003473494865915558,
+      "eff_bias_N": -6.128787752254098e-05,
+      "eff_abs_error_p95_N": 0.0006372786901195581,
+      "uncorrected_vs_rotor_rmse_N": 0.681021315548224,
+      "uncorrected_vs_rotor_bias_N": -0.5586808043941778,
+      "corrected_rmse_N": 0.00034729590592944655,
+      "corrected_abs_error_p95_N": 0.0006375127436253791,
+      "transverse_vector_rmse_N": 0.00030963392326607283,
+      "est_peak_eff_N": 12.263085070889089,
+      "true_peak_rotor_on_valid_N": 12.622831480602564
+    },
+    "noisy_0p08": {
+      "valid_n": 1973,
+      "a_rmse_per_component_mps2": 0.9914812057959966,
+      "eff_rmse_N": 0.8295527500619431,
+      "eff_bias_N": 0.00022304855438572761,
+      "eff_abs_error_p95_N": 1.5616849188625612,
+      "uncorrected_vs_rotor_rmse_N": 1.0715884110094256,
+      "uncorrected_vs_rotor_bias_N": -0.554922083924386,
+      "corrected_rmse_N": 0.8295495289620787,
+      "corrected_abs_error_p95_N": 1.561931198500147,
+      "transverse_vector_rmse_N": 1.0958873779306426,
+      "est_peak_eff_N": 14.339140673307895,
+      "true_peak_rotor_on_valid_N": 12.622831480602564
+    },
+    "noisy_0p12": {
+      "valid_n": 1965,
+      "a_rmse_per_component_mps2": 0.36813775970173657,
+      "eff_rmse_N": 0.3125765213165512,
+      "eff_bias_N": -0.0003283992868485087,
+      "eff_abs_error_p95_N": 0.6120579040180544,
+      "uncorrected_vs_rotor_rmse_N": 0.7481719651867044,
+      "uncorrected_vs_rotor_bias_N": -0.5572029033800754,
+      "corrected_rmse_N": 0.3125550028398771,
+      "corrected_abs_error_p95_N": 0.6117137262111413,
+      "transverse_vector_rmse_N": 0.4040758494522652,
+      "est_peak_eff_N": 12.991747621721926,
+      "true_peak_rotor_on_valid_N": 12.622831480602564
+    },
+    "noisy_0p16": {
+      "valid_n": 1957,
+      "a_rmse_per_component_mps2": 0.17939455340326016,
+      "eff_rmse_N": 0.15072760523218914,
+      "eff_bias_N": -0.0003568871525547565,
+      "eff_abs_error_p95_N": 0.29906648007209796,
+      "uncorrected_vs_rotor_rmse_N": 0.6975182916641472,
+      "uncorrected_vs_rotor_bias_N": -0.5589764036692101,
+      "corrected_rmse_N": 0.1506991470101864,
+      "corrected_abs_error_p95_N": 0.2996309413110598,
+      "transverse_vector_rmse_N": 0.19834196071265153,
+      "est_peak_eff_N": 12.608058444462692,
+      "true_peak_rotor_on_valid_N": 12.622831480602564
+    },
+    "noisy_0p24": {
+      "valid_n": 1941,
+      "a_rmse_per_component_mps2": 0.06766909862308064,
+      "eff_rmse_N": 0.05764000916224825,
+      "eff_bias_N": -0.00014299123710376859,
+      "eff_abs_error_p95_N": 0.11099076950254272,
+      "uncorrected_vs_rotor_rmse_N": 0.686037447900054,
+      "uncorrected_vs_rotor_bias_N": -0.5622634953557489,
+      "corrected_rmse_N": 0.05763426230935292,
+      "corrected_abs_error_p95_N": 0.11116838420012165,
+      "transverse_vector_rmse_N": 0.07531419203480452,
+      "est_peak_eff_N": 12.422915404185611,
+      "true_peak_rotor_on_valid_N": 12.622831480602564
+    }
+  },
+  "diagnostics": {
+    "hover_max_error_N": 0.0,
+    "free_fall_max_error_N": 4.216360594000434e-12,
+    "FRD_hover_max_error_N": 0.0,
+    "NaN_gap_PASS": true,
+    "timestamp_gap_PASS": true,
+    "clean_ignored_lever_arm_eff_rmse_N": 0.13429588923302915,
+    "lateral_drag_fit": [
+      {
+        "axis": "x",
+        "estimated": [
+          0.09939722847790013,
+          0.030121258256134428
+        ],
+        "true": [
+          0.1,
+          0.03
+        ],
+        "condition_scaled": 8.41200190538487,
+        "test_rmse_N": 0.14251307714527187
+      },
+      {
+        "axis": "y",
+        "estimated": [
+          0.12057646655891653,
+          0.039872496336208714
+        ],
+        "true": [
+          0.12,
+          0.04
+        ],
+        "condition_scaled": 9.036885750910274,
+        "test_rmse_N": 0.14695202689402198
+      }
+    ]
+  },
+  "reference_status": "PASS"
+}

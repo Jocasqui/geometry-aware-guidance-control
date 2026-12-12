@@ -1,0 +1,198 @@
+{
+  "scope": "synthetic only; independent Python/SciPy numerical reference; MATLAB not executed",
+  "true_rich": {
+    "K_N": [
+      5.2,
+      5.1,
+      5.3,
+      5.0
+    ],
+    "tau_s": [
+      0.055,
+      0.06,
+      0.065,
+      0.06
+    ]
+  },
+  "true_common": {
+    "K_sum_N": 20.6,
+    "tau_s": 0.06
+  },
+  "cases": {
+    "rich_clean_individual": {
+      "status": "CANDIDATE",
+      "K_N": [
+        5.20000080963259,
+        5.099998764880532,
+        5.300000538862921,
+        4.99999989075057
+      ],
+      "tau_s": [
+        0.05500001517141482,
+        0.0599999560403301,
+        0.06499999062110255,
+        0.05999999613658168
+      ],
+      "K_sum_N": 20.600000004126613,
+      "input_smin_smax": 0.7242234188346592,
+      "sensitivity_smin_smax": 0.028040566903704624,
+      "train_rmse_N": 4.856441123540376e-07,
+      "test_rmse_N": 4.836839277828785e-07,
+      "train_n": 1536,
+      "test_n": 937,
+      "optimizer_success": true,
+      "mode": "aware",
+      "model": "individual",
+      "win_s": 0.16
+    },
+    "rich_noisy_individual": {
+      "status": "CANDIDATE",
+      "K_N": [
+        5.1966583231277435,
+        5.115891485134582,
+        5.314034286690113,
+        4.973905562703423
+      ],
+      "tau_s": [
+        0.055178492437558645,
+        0.06133806272008049,
+        0.06374624225139922,
+        0.060458473656305835
+      ],
+      "K_sum_N": 20.60048965765586,
+      "input_smin_smax": 0.7242234188346592,
+      "sensitivity_smin_smax": 0.02814829091418449,
+      "train_rmse_N": 0.13881777463615033,
+      "test_rmse_N": 0.1522684216647443,
+      "train_n": 1536,
+      "test_n": 937,
+      "optimizer_success": true,
+      "mode": "aware",
+      "model": "individual",
+      "win_s": 0.16
+    },
+    "rich_noisy_collective": {
+      "status": "CANDIDATE",
+      "K_N": [
+        20.60790545662928
+      ],
+      "tau_s": [
+        0.05981664508116638
+      ],
+      "K_sum_N": 20.60790545662928,
+      "input_smin_smax": 1.0,
+      "sensitivity_smin_smax": 0.04401462475486469,
+      "train_rmse_N": 0.14128471310410792,
+      "test_rmse_N": 0.1528392101152707,
+      "train_n": 1536,
+      "test_n": 937,
+      "optimizer_success": true,
+      "mode": "aware",
+      "model": "collective",
+      "win_s": 0.16
+    },
+    "rich_noisy_individual_naive": {
+      "status": "CANDIDATE",
+      "K_N": [
+        5.213824915040962,
+        5.074192329925554,
+        5.317377400724501,
+        4.99384442089202
+      ],
+      "tau_s": [
+        0.057081560961380534,
+        0.06335993038276547,
+        0.06513772551001848,
+        0.06204503120606118
+      ],
+      "K_sum_N": 20.599239066583035,
+      "input_smin_smax": 0.7242234188346592,
+      "sensitivity_smin_smax": 0.02855294959199226,
+      "train_rmse_N": 0.1464348096053505,
+      "test_rmse_N": 0.16238074087159146,
+      "train_n": 1536,
+      "test_n": 937,
+      "optimizer_success": true,
+      "mode": "naive",
+      "model": "individual",
+      "win_s": 0.16
+    },
+    "rich_noisy_individual_no_aero": {
+      "status": "CANDIDATE",
+      "K_N": [
+        4.365209757299111,
+        4.134711441439858,
+        6.30195691822876,
+        4.716130733001149
+      ],
+      "tau_s": [
+        0.039209419093258424,
+        0.05793235482051232,
+        0.0689029038903722,
+        0.0486438854881956
+      ],
+      "K_sum_N": 19.51800884996888,
+      "input_smin_smax": 0.7242234188346592,
+      "sensitivity_smin_smax": 0.02543087533348093,
+      "train_rmse_N": 0.31869505825845024,
+      "test_rmse_N": 0.3075040148831993,
+      "train_n": 1536,
+      "test_n": 937,
+      "optimizer_success": true,
+      "mode": "aware",
+      "model": "individual",
+      "win_s": 0.16
+    },
+    "rich_noisy_individual_clock_plus15ms": {
+      "status": "CANDIDATE",
+      "K_N": [
+        5.060894290693021,
+        5.154896695190053,
+        5.378249783463447,
+        4.997212197038044
+      ],
+      "tau_s": [
+        0.036688625865404056,
+        0.05118968797999866,
+        0.0511461957389434,
+        0.04556053886549234
+      ],
+      "K_sum_N": 20.591252966384566,
+      "input_smin_smax": 0.7244446098223057,
+      "sensitivity_smin_smax": 0.02826029653118563,
+      "train_rmse_N": 0.18611103464158016,
+      "test_rmse_N": 0.19873434739986248,
+      "train_n": 1536,
+      "test_n": 937,
+      "optimizer_success": true,
+      "mode": "aware",
+      "model": "individual",
+      "win_s": 0.16
+    },
+    "common_noisy_collective": {
+      "status": "CANDIDATE",
+      "K_N": [
+        20.59951369495011
+      ],
+      "tau_s": [
+        0.06024658152699868
+      ],
+      "K_sum_N": 20.59951369495011,
+      "input_smin_smax": 1.0,
+      "sensitivity_smin_smax": 0.08317889672973201,
+      "train_rmse_N": 0.16466091945501382,
+      "test_rmse_N": 0.1386426297421445,
+      "train_n": 1536,
+      "test_n": 937,
+      "optimizer_success": true,
+      "mode": "aware",
+      "model": "collective",
+      "win_s": 0.16
+    },
+    "common_noisy_individual": {
+      "status": "REJECT_EXCITATION",
+      "input_smin_smax": 1.9566024188407533e-32
+    }
+  },
+  "reference_status": "PASS"
+}
