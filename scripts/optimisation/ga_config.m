@@ -13,6 +13,7 @@ c.propDiameter=.127; c.propClearance=.003;
 c.Ilo=[.0014 .0012 .0027]; c.Ihi=[.003 .0021 .0042];
 c.inertiaMargin=.02; c.hoverReserve=.8; c.maxMixerCondition=30;
 c.motorPermutation=[]; % derived from the actual dictionary positions in ga_session
+c.actuatorTau=.060538; % provisional test value; ga_session replaces with Act_Tp1
 c.controllerPolicy="FIXED_WEIGHTS"; % alternatively FIXED_GAINS; separate experiments
 c.pqrMax=[8;8;4]; c.Qrate=diag([120 120 250]);
 c.Rscale=[1;6;80]; c.Qang=diag([60 60 .4]); c.Rang=2*diag([1 1 .01]);

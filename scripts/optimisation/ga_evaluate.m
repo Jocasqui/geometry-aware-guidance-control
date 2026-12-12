@@ -2,6 +2,8 @@ function R=ga_evaluate(s,P,G,c,policy)
 % Bidirectional repeated conditions with frozen controller design policy.
 R=struct('geometry',G,'valid',false,'reason',"",'J',nan(1,6),'runs',[]);
 S=ga_prepare(P,c,policy);
+R.linearMinimumDamping=S.minimumDamping;
+R.linearMaxRealPole=max(real(S.actuatorCascadePoles));
 if ~S.stable, R.reason="LOCAL_LINEAR_STABILITY"; return; end
 A=ga_simulate(s,P,S,c,1); B=ga_simulate(s,P,S,c,-1);
 R.runs=[A B];

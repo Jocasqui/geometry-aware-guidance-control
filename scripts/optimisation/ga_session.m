@@ -30,6 +30,7 @@ assert(~isfield(P0,'beta_eff') && P0.rankM==4,'Reference mixer was repaired or s
 kp=double(Simulink.data.evalinGlobal(mdl,'Act_Kp'));
 tp=double(Simulink.data.evalinGlobal(mdl,'Act_Tp1'));
 assert(isscalar(kp)&&isfinite(kp)&&kp>0&&isscalar(tp)&&isfinite(tp)&&tp>0);
+c.actuatorTau=tp;
 P0.T_max=kp*ones(4,1); P0.T_max_nominal=P0.T_max;
 P0.w_max=abs(P0.M)*P0.T_max;
 P0.tau_max=P0.w_max(2:4); P0.Ttot_max=P0.w_max(1);

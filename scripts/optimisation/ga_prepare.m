@@ -35,7 +35,13 @@ elseif policy.mode=="FIXED_GAINS"
 else
     error('Unknown controller policy');
 end
+% Include the common first-order identified actuator lag in the small-signal
+% attitude/rate cascade. Separate inner/outer stability is not sufficient.
+tp=c.actuatorTau; assert(isscalar(tp)&&isfinite(tp)&&tp>0);
+Z=zeros(3); I=eye(3);
+Acl=[Ar,Z,Br; Ba,Aa,Z; -Kr/tp,-Kr*Ka/tp,-I/tp];
+poles=eig(Acl); damp=-real(poles)./max(abs(poles),eps);
 S=struct('X',X,'T',T,'A',A,'B',B,'E',E,'Kr',Kr,'Ka',Ka,'policy',policy, ...
-    'stable',all(real(eig(Ar-Br*Kr))<0)&&all(real(eig(Aa-Ba*Ka))<0), ...
-    'trimResidual',norm(xd,inf));
+    'stable',all(real(poles)<0),'actuatorCascadePoles',poles, ...
+    'minimumDamping',min(damp),'trimResidual',norm(xd,inf));
 end

@@ -104,6 +104,17 @@ tracking benefit disappears at 40 ms. The candidate is retained as a seed,
 not a new optimum. The above values are not directly comparable to the
 new J5 normalized ESC-command metric.
 
+An independent Python/SciPy numerical cross-check also verified positive
+hover reserve, normalized mixer conditioning (1.000 reference, 1.0312 G01),
+local frozen-weight LQR stability and ordered gate arithmetic on synthetic
+perfect-path traces. The separate rate-loop stability check was strengthened
+to include a first-order actuator state and the complete attitude/rate
+cascade. With provisional reference parameters and 60.538 ms lag, the
+minimum damping ratio of the augmented linear cascade is approximately
+0.032: stable but lightly damped. This is diagnostic only; the true model
+must pass closed-loop time-domain tests. The session reads the actual
+identified Act_Tp1 instead of assuming this illustrative time constant.
+
 MATLAB/Simulink and the official solver were unavailable to the integration
 authoring environment. The MATLAB tests and smoke run are supplied but have
 not yet been executed. Static inspection used the actual SLX XML and source.

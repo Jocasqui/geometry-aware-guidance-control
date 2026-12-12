@@ -78,7 +78,7 @@ result=struct('status',"EXPLORATORY_SIMULINK_NOT_EXPERIMENTALLY_VALIDATED", ...
 save(fullfile(outDir,'result.mat'),'result','records','-v7.3');
 ga_export(refined(chosen).R.geometry,refined(chosen).R,F,X,chosen,fine,outDir);
 fprintf('GEOMETRY_EXPORTED %s\n',outDir);
-clear s rngGuard
+% Cleanup objects release the scratch session and RNG at function exit.
 
     function f=objective(x)
         x=reshape(double(x),1,[]);
